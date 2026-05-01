@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CricDive — Smart Cricket Analytics</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,400;0,700;0,900;1,400&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- AUTH SCREEN -->
+  <div id="authScreen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <span class="auth-brand-icon">🏏</span>
+        <span class="auth-brand-name">CricDive</span>
+      </div>
+      <p class="auth-tagline">Smart Cricket Scoring & Analytics</p>
+
+      <!-- Tab switcher -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Register</button>
+      </div>
+
+      <!-- Login Form -->
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="loginEmail" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-wrap">
+            <input type="password" id="loginPassword" placeholder="Enter password" />
+            <button class="pw-toggle" onclick="togglePw('loginPassword', this)">👁</button>
+          </div>
+        </div>
+        <button class="btn btn-primary auth-submit-btn" onclick="handleLogin()">Sign In</button>
+        <div style="text-align:center;margin-top:12px">
+          <button class="auth-forgot-btn" onclick="showForgotPassword()">Forgot password?</button>
+        </div>
+        <!-- Forgot password section -->
+        <div id="forgotPasswordSection" class="hidden" style="margin-top:14px;padding:14px;background:rgba(102,126,234,0.08);border:1px solid rgba(102,126,234,0.2);border-radius:10px">
+          <p style="font-size:12px;color:rgba(255,255,255,0.6);margin-bottom:10px">Enter your email to reset your password.</p>
+          <div class="form-group" style="margin-bottom:8px">
+            <input type="email" id="forgotEmail" placeholder="your@email.com" />
+          </div>
+          <div class="form-group" style="margin-bottom:8px">
+            <input type="password" id="forgotNewPassword" placeholder="New password" />
+          </div>
+          <button class="btn btn-primary" style="width:100%" onclick="resetPassword()">Reset Password</button>
+        </div>
+      </div>
+
+      <!-- Register Form -->
+      <div id="registerForm" class="hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" placeholder="Your name" />
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="regEmail" placeholder="your@email.com" />
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div class="password-wrap">
+            <input type="password" id="regPassword" placeholder="Create a password" />
+            <button class="pw-toggle" onclick="togglePw('regPassword', this)">👁</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Role</label>
+          <select id="regRole">
+            <option value="Batsman">Batsman</option>
+            <option value="Bowler">Bowler</option>
+            <option value="All-Rounder">All-Rounder</option>
+            <option value="Wicket-Keeper">Wicket-Keeper</option>
+          </select>
+        </div>
+        <button class="btn btn-primary auth-submit-btn" onclick="handleRegister()">Create Account</button>
+        <div id="regErrorMsg" class="auth-error-msg hidden"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand">
+        <span class="brand-icon"></span>
+        <span class="brand-name">CricDive</span>
+      </div>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#" class="nav-link active" data-page="dashboard">Dashboard</a></li>
+        <li><a href="#" class="nav-link" data-page="scoring">Live Scoring</a></li>
+        <li><a href="#" class="nav-link" data-page="players">Players</a></li>
+        <li><a href="#" class="nav-link" data-page="teams">Teams</a></li>
+        <li><a href="#" class="nav-link" data-page="matches">Matches</a></li>
+        <li><a href="#" class="nav-link" data-page="tournament">Tournament</a></li>
+        <li><a href="#" class="nav-link" data-page="analytics">Analytics</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="account-btn" id="accountBtn" onclick="openAccountModal()">
+          <span class="account-circle-avatar" id="accountBtnAvatar">?</span>
+        </button>
+        <button class="hamburger" id="hamburger" aria-label="Menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- PAGES -->
+  <main class="main-content" id="mainContent">
+
+    <!-- DASHBOARD -->
+    <section class="page active" id="page-dashboard">
+
+      <!-- ===== HERO ===== -->
+      <div class="lp-hero">
+        <div class="lp-hero-bg-orb lp-orb1"></div>
+        <div class="lp-hero-bg-orb lp-orb2"></div>
+        <div class="lp-hero-bg-orb lp-orb3"></div>
+        <div class="lp-hero-inner">
+          <div class="lp-brand-lockup">
+            <span class="lp-brand-icon">🏏</span>
+            <span class="lp-brand-name">CricDive</span>
+          </div>
+          <p class="lp-eyebrow">Grassroots Cricket Intelligence</p>
+          <h1 class="lp-title">From Ball<br/>to Insight</h1>
+          <p class="lp-sub">Real-time scoring, deep analytics, and performance summaries — built for every level of cricket. From gully to ground, we've got every ball covered.</p>
+          <div class="lp-actions">
+            <button class="lp-btn-primary" onclick="navigateTo('scoring')">🏏 Start Scoring</button>
+            <button class="lp-btn-ghost" onclick="navigateTo('players')">Manage Players →</button>
+          </div>
+          <div class="lp-stats-row" id="quickStats">
+            <div class="lp-stat"><span class="lp-stat-val" id="statPlayers">0</span><span class="lp-stat-label">Players</span></div>
+            <div class="lp-stat-div"></div>
+            <div class="lp-stat"><span class="lp-stat-val" id="statMatches">0</span><span class="lp-stat-label">Matches</span></div>
+            <div class="lp-stat-div"></div>
+            <div class="lp-stat"><span class="lp-stat-val" id="statRuns">0</span><span class="lp-stat-label">Runs Scored</span></div>
+            <div class="lp-stat-div"></div>
+            <div class="lp-stat"><span class="lp-stat-val" id="statWickets">0</span><span class="lp-stat-label">Wickets</span></div>
+          </div>
+        </div>
+        <div class="lp-hero-scroll-hint">↓ Scroll to explore</div>
+      </div>
+
+      <!-- All sections wrapped for consistent spacing -->
+      <div class="lp-sections-wrap">
+      <div class="lp-features-section">
+        <p class="lp-section-eyebrow">What We Offer</p>
+        <h2 class="lp-section-title">Everything cricket needs,<br/>in one place</h2>
+
+        <div class="feat-carousel" id="featCarousel">
+          <div class="feat-track-wrap">
+            <div class="feat-track" id="featTrack">
+
+            <div class="feat-slide">
+              <div class="feat-slide-inner">
+                <div class="feat-icon-wrap feat-color-1"><span>⚡</span></div>
+                <div class="feat-content">
+                  <div class="feat-tag">Scoring</div>
+                  <h3 class="feat-title">Live Scoring</h3>
+                  <p class="feat-desc">Ball-by-ball scoring with real-time run rate, over tracking, commentary, and instant scorecards.</p>
+                  <div class="feat-pill">Real-time</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feat-slide">
+              <div class="feat-slide-inner">
+                <div class="feat-icon-wrap feat-color-2"><span>📊</span></div>
+                <div class="feat-content">
+                  <div class="feat-tag">Insights</div>
+                  <h3 class="feat-title">Deep Analytics</h3>
+                  <p class="feat-desc">Batting averages, bowling economy, strike rates, head-to-head comparisons and performance trends.</p>
+                  <div class="feat-pill">Data-driven</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feat-slide">
+              <div class="feat-slide-inner">
+                <div class="feat-icon-wrap feat-color-3"><span>🏆</span></div>
+                <div class="feat-content">
+                  <div class="feat-tag">Compete</div>
+                  <h3 class="feat-title">Tournaments</h3>
+                  <p class="feat-desc">Run full tournaments — league, knockout, or double league — with live points tables and NRR.</p>
+                  <div class="feat-pill">Full format</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feat-slide">
+              <div class="feat-slide-inner">
+                <div class="feat-icon-wrap feat-color-4"><span>🎳</span></div>
+                <div class="feat-content">
+                  <div class="feat-tag">Unique</div>
+                  <h3 class="feat-title">12-Ball Dual Bowler</h3>
+                  <p class="feat-desc">Two bowlers share a single over — alternating ball by ball across 12 deliveries, each credited individually for runs and wickets.</p>
+                  <div class="feat-pill">Innovative</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="feat-slide">
+              <div class="feat-slide-inner">
+                <div class="feat-icon-wrap feat-color-5"><span>📄</span></div>
+                <div class="feat-content">
+                  <div class="feat-tag">Share</div>
+                  <h3 class="feat-title">PDF Scorecards</h3>
+                  <p class="feat-desc">Download beautifully designed scorecards as PDFs and share them instantly via WhatsApp.</p>
+                  <div class="feat-pill">Shareable</div>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- end feat-track -->
+          </div><!-- end feat-track-wrap -->
+
+          <!-- Prev / Next arrows -->
+          <button class="feat-arrow feat-arrow-prev" id="featPrev" aria-label="Previous">‹</button>
+          <button class="feat-arrow feat-arrow-next" id="featNext" aria-label="Next">›</button>
+
+          <!-- Instagram-style dots -->
+          <div class="feat-dots" id="featDots"></div>
+        </div>
+      </div>
+
+      <!-- ===== COMPACT PLATFORM STATS ===== -->
+      <div class="lp-platform-stats-section">
+        <p class="lp-section-eyebrow">Platform Activity</p>
+        <h2 class="lp-section-title lp-title-light">CricDive by the Numbers</h2>
+        <div class="lp-platform-grid">
+          <div class="lp-platform-card lp-pc-purple">
+            <div class="lp-pc-icon">👤</div>
+            <div class="lp-pc-val" id="statPlayers2">—</div>
+            <div class="lp-pc-label">Players Registered</div>
+          </div>
+          <div class="lp-platform-card lp-pc-teal">
+            <div class="lp-pc-icon">🏏</div>
+            <div class="lp-pc-val" id="statMatches2">—</div>
+            <div class="lp-pc-label">Matches Recorded</div>
+          </div>
+          <div class="lp-platform-card lp-pc-orange">
+            <div class="lp-pc-icon">⚡</div>
+            <div class="lp-pc-val" id="statRuns2">—</div>
+            <div class="lp-pc-label">Total Runs Scored</div>
+          </div>
+          <div class="lp-platform-card lp-pc-red">
+            <div class="lp-pc-icon">🎯</div>
+            <div class="lp-pc-val" id="statWickets2">—</div>
+            <div class="lp-pc-label">Wickets Taken</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== OUR VISION ===== -->
+      <div class="lp-section lp-vision-section">
+        <div class="lp-vision-inner">
+          <p class="lp-section-eyebrow" style="color:rgba(255,255,255,0.7)">Why We Built This</p>
+          <h2 class="lp-vision-title">Our Vision</h2>
+          <p class="lp-vision-text">Cricket is more than a sport — it's a passion shared by millions across every street, field, and ground in India. Yet grassroots cricket has always lacked the tools that professional teams take for granted. CricDive was born from a simple belief: <strong>every match deserves to be remembered, every player deserves to be recognised.</strong></p>
+          <p class="lp-vision-text">We set out to build a platform that brings professional-grade analytics, live scoring, and tournament management to local cricket — completely free, no server required, works right in your browser.</p>
+          <div class="lp-vision-pillars">
+            <div class="lp-vision-pillar"><span class="lp-vision-pillar-icon">🎯</span><span>Accuracy in every ball</span></div>
+            <div class="lp-vision-pillar"><span class="lp-vision-pillar-icon">🌍</span><span>Accessible to everyone</span></div>
+            <div class="lp-vision-pillar"><span class="lp-vision-pillar-icon">🚀</span><span>Built for the future</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== ABOUT US ===== -->
+      <div class="lp-about-section">
+        <p class="lp-section-eyebrow">The Team</p>
+        <h2 class="lp-section-title">About Us</h2>
+        <p class="lp-about-intro">Three passionate developers who love cricket and technology — united by the goal of making cricket smarter for everyone.</p>
+        <div class="lp-team-grid">
+
+          <div class="lp-team-card" data-aos>
+            <div class="lp-team-photo lp-photo-yash">
+              <img src="yash.jpg" alt="Yash Patel" class="lp-team-photo-img" />
+              <div class="lp-photo-shine"></div>
+            </div>
+            <div class="lp-team-info">
+              <div class="lp-team-role-badge">Project Lead</div>
+              <h3 class="lp-team-name">Yash Patel</h3>
+              <p class="lp-team-bio">The visionary who made it all possible. Yash led the project from concept to completion — architecting the entire platform, driving every design decision, and ensuring CricDive delivers a seamless experience from the first ball to the final scorecard.</p>
+            </div>
+          </div>
+
+          <div class="lp-team-card" data-aos style="animation-delay:0.12s">
+            <div class="lp-team-photo lp-photo-dev">
+              <img src="dev.jpg" alt="Dev Shah" class="lp-team-photo-img" />
+              <div class="lp-photo-shine"></div>
+            </div>
+            <div class="lp-team-info">
+              <div class="lp-team-role-badge">Backend Developer</div>
+              <h3 class="lp-team-name">Dev Shah</h3>
+              <p class="lp-team-bio">The engine behind the scenes. Dev built the core scoring logic, analytics engine, and tournament systems that power CricDive — turning complex cricket rules into clean, reliable code that works flawlessly in real time.</p>
+            </div>
+          </div>
+
+          <div class="lp-team-card" data-aos style="animation-delay:0.24s">
+            <div class="lp-team-photo lp-photo-soham">
+              <div class="lp-photo-emoji">🗄️</div>
+              <div class="lp-photo-initials">SP</div>
+              <div class="lp-photo-shine"></div>
+            </div>
+            <div class="lp-team-info">
+              <div class="lp-team-role-badge">Database Administrator</div>
+              <h3 class="lp-team-name">Soham Patel</h3>
+              <p class="lp-team-bio">The guardian of every stat. Soham designed and manages the data architecture that keeps every run, wicket, and player record safe and instantly accessible — ensuring CricDive's data is always accurate, persistent, and fast.</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      </div><!-- end lp-sections-wrap -->
+
+      <!-- ===== FOOTER ===== -->
+      <div class="lp-footer">
+        <div class="lp-footer-brand">
+          <span>🏏</span>
+          <span class="lp-footer-name">CricDive</span>
+        </div>
+        <p class="lp-footer-tagline">Smart Cricket Analytics · Built with ❤️ for grassroots cricket</p>
+        <p class="lp-footer-copy">© 2025 CricDive. All data stored locally in your browser.</p>
+      </div>
+
+    </section>
+
+    <!-- LIVE SCORING -->
+    <section class="page" id="page-scoring">
+      <div class="inner-page-header">
+        <div class="inner-page-header-bg"></div>
+        <div class="inner-page-header-content">
+          <p class="inner-page-eyebrow">Real-time</p>
+          <h1 class="inner-page-title">Live Scoring</h1>
+          <p class="inner-page-sub">Ball-by-ball scoring with live run rate, over tracking and instant scorecards.</p>
+        </div>
+        <div class="inner-page-actions">
+          <button class="btn btn-primary" id="newMatchBtn" onclick="openNewMatchModal()">+ New Match</button>
+        </div>
+      </div>
+      <div class="inner-page-body">
+
+      <div id="scoringIdle" class="scoring-idle">
+        <div class="idle-icon">🏏</div>
+        <p>No active match. Start a new match to begin scoring.</p>
+        <button class="btn btn-primary" onclick="openNewMatchModal()">Start Match</button>
+      </div>
+
+      <div id="scoringActive" class="scoring-active hidden">
+        <div class="scoreboard">
+          <div class="scoreboard-header">
+            <div class="match-title-bar">
+              <span id="matchTitle">Match</span>
+              <span class="innings-badge" id="inningsBadge">1st Innings</span>
+            </div>
+          </div>
+          <div class="scoreboard-main">
+            <div class="score-display">
+              <span class="score-runs" id="liveRuns">0</span>
+              <span class="score-sep">/</span>
+              <span class="score-wkts" id="liveWickets">0</span>
+            </div>
+            <div class="score-meta">
+              <span class="score-overs" id="liveOvers">0.0 overs</span>
+              <span class="score-rr" id="liveRR">RR: 0.00</span>
+              <span class="score-target hidden" id="liveTarget"></span>
+            </div>
+          </div>
+          <div class="scoreboard-batters">
+            <div class="batter-row" id="batter1Row">
+              <span class="batter-name" id="batter1Name">—</span>
+              <span class="batter-runs" id="batter1Runs">0</span>
+              <span class="batter-balls" id="batter1Balls">(0)</span>
+              <span class="batter-sr" id="batter1SR">SR: 0</span>
+              <span class="on-strike" id="batter1Strike">*</span>
+            </div>
+            <div class="batter-row" id="batter2Row">
+              <span class="batter-name" id="batter2Name">—</span>
+              <span class="batter-runs" id="batter2Runs">0</span>
+              <span class="batter-balls" id="batter2Balls">(0)</span>
+              <span class="batter-sr" id="batter2SR">SR: 0</span>
+              <span class="on-strike" id="batter2Strike" style="display:none">*</span>
+            </div>
+          </div>
+          <div class="scoreboard-bowler">
+            <span>Bowling: </span>
+            <span id="bowler1ActiveDot" class="bowler-active-dot" style="display:none">▶</span>
+            <span id="bowlerName">—</span>
+            <span id="bowlerFigures" class="bowler-fig">0-0 (0)</span>
+            <span id="bowler2Info" class="hidden" style="margin-left: 12px;">
+              | <span id="bowler2ActiveDot" class="bowler-active-dot" style="display:none">▶</span>
+              <span id="bowler2Name">—</span>
+              <span id="bowler2Figures" class="bowler-fig">0-0 (0)</span>
+            </span>
+          </div>
+          <div class="over-display" id="overDisplay"></div>
+        </div>
+
+        <div class="scoring-controls">
+          <div class="controls-section">
+            <p class="controls-label">Runs</p>
+            <div class="run-buttons">
+              <button class="run-btn" onclick="addDelivery(0)">0</button>
+              <button class="run-btn" onclick="addDelivery(1)">1</button>
+              <button class="run-btn" onclick="addDelivery(2)">2</button>
+              <button class="run-btn" onclick="addDelivery(3)">3</button>
+              <button class="run-btn four-btn" onclick="addDelivery(4)">4</button>
+              <button class="run-btn six-btn" onclick="addDelivery(6)">6</button>
+            </div>
+          </div>
+          <div class="controls-section">
+            <p class="controls-label">Extras</p>
+            <div class="extra-buttons">
+              <button class="extra-btn" onclick="addExtra('wide')">Wide</button>
+              <button class="extra-btn" onclick="addExtra('noBall')">No Ball</button>
+              <button class="extra-btn" onclick="addExtra('bye')">Bye</button>
+              <button class="extra-btn" onclick="addExtra('legBye')">Leg Bye</button>
+            </div>
+          </div>
+          <div class="controls-section">
+            <p class="controls-label">Wicket</p>
+            <div class="wicket-buttons">
+              <button class="wicket-btn" onclick="openWicketModal()">🎯 Wicket</button>
+              <button class="undo-btn" onclick="undoDelivery()">↩ Undo</button>
+            </div>
+          </div>
+          <div class="controls-section">
+            <p class="controls-label">Over</p>
+            <div class="over-buttons">
+              <button class="btn btn-outline btn-sm" onclick="endOver()">End Over</button>
+              <button class="btn btn-outline btn-sm" onclick="endInnings()">End Innings</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="scorecard-tabs">
+          <button class="tab-btn active" data-tab="batting" onclick="switchTab('batting', this)">Batting</button>
+          <button class="tab-btn" data-tab="bowling" onclick="switchTab('bowling', this)">Bowling</button>
+          <button class="tab-btn" data-tab="commentary" onclick="switchTab('commentary', this)">Commentary</button>
+        </div>
+        <div class="tab-content" id="tabBatting"></div>
+        <div class="tab-content hidden" id="tabBowling"></div>
+        <div class="tab-content hidden" id="tabCommentary"></div>
+      </div>
+      </div><!-- end inner-page-body -->
+    </section>
+
+    <!-- PLAYERS -->
+    <section class="page" id="page-players">
+      <div class="inner-page-header">
+        <div class="inner-page-header-bg"></div>
+        <div class="inner-page-header-content">
+          <p class="inner-page-eyebrow">Roster</p>
+          <h1 class="inner-page-title">Players</h1>
+          <p class="inner-page-sub">Manage your squad, track individual stats and performance history.</p>
+        </div>
+        <div class="inner-page-actions">
+          <button class="btn btn-primary" onclick="openAddPlayerModal()">+ Add Player</button>
+        </div>
+      </div>
+      <div class="inner-page-body">
+        <div class="inner-search-bar">
+          <span class="inner-search-icon">🔍</span>
+          <input type="text" id="playerSearch" placeholder="Search players by name..." oninput="filterPlayers()" />
+        </div>
+        <div class="players-grid" id="playersGrid">
+          <div class="empty-state">No players yet. Add your first player.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEAMS -->
+    <section class="page" id="page-teams">
+      <div class="inner-page-header">
+        <div class="inner-page-header-bg"></div>
+        <div class="inner-page-header-content">
+          <p class="inner-page-eyebrow">Squads</p>
+          <h1 class="inner-page-title">Teams</h1>
+          <p class="inner-page-sub">Build and manage your teams, invite players and assign roles.</p>
+        </div>
+        <div class="inner-page-actions">
+          <button class="btn btn-outline" onclick="openInviteModal()">Invite Player</button>
+          <button class="btn btn-primary" onclick="openAddTeamModal()">+ Create Team</button>
+        </div>
+      </div>
+      <div class="inner-page-body">
+        <div id="pendingInvitesBanner" class="hidden"></div>
+        <div class="teams-grid" id="teamsGrid">
+          <div class="empty-state">No teams yet. Create your first team.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MATCHES -->
+    <section class="page" id="page-matches">
+      <div class="inner-page-header">
+        <div class="inner-page-header-bg"></div>
+        <div class="inner-page-header-content">
+          <p class="inner-page-eyebrow">History</p>
+          <h1 class="inner-page-title">Matches</h1>
+          <p class="inner-page-sub">Browse all recorded matches, view scorecards and results.</p>
+        </div>
+        <div class="inner-page-actions">
+          <button class="btn btn-primary" onclick="openNewMatchModal()">+ New Match</button>
+        </div>
+      </div>
+      <div class="inner-page-body">
+        <div class="matches-list" id="matchesList">
+          <div class="empty-state">No matches recorded yet.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYTICS -->
+    <section class="page" id="page-analytics">
+      <div class="inner-page-header">
+        <div class="inner-page-header-bg"></div>
+        <div class="inner-page-header-content">
+          <p class="inner-page-eyebrow">Insights</p>
+          <h1 class="inner-page-title">Analytics</h1>
+          <p class="inner-page-sub">Platform overview and head-to-head player comparisons.</p>
+        </div>
+      </div>
+      <div class="inner-page-body">
+        <div class="analytics-tabs">
+          <button class="tab-btn active" data-tab="overview" onclick="switchAnalyticsTab('overview', this)">Overview</button>
+          <button class="tab-btn" data-tab="compare" onclick="switchAnalyticsTab('compare', this)">Compare Players</button>
+        </div>
+        <div id="analyticsOverview" class="analytics-panel"></div>
+        <div id="analyticsCompare" class="analytics-panel hidden"></div>
+      </div>
+    </section>
+
+    <!-- TOURNAMENT -->
+    <section class="page" id="page-tournament">
+      <div class="inner-page-header">
+        <div class="inner-page-header-bg"></div>
+        <div class="inner-page-header-content">
+          <p class="inner-page-eyebrow">Compete</p>
+          <h1 class="inner-page-title">Tournament</h1>
+          <p class="inner-page-sub">Run full tournaments with live points tables, NRR, knockout brackets and more.</p>
+        </div>
+        <div class="inner-page-actions">
+          <button class="btn btn-primary" onclick="openCreateTournamentModal()">🏆 New Tournament</button>
+        </div>
+      </div>
+      <div class="inner-page-body">
+        <div id="tournamentList"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODALS -->
+  <div class="modal-overlay hidden" id="modalOverlay" onclick="closeAllModals()"></div>
+
+  <!-- New Match Modal -->
+  <div class="modal hidden" id="newMatchModal">
+    <div class="modal-header">
+      <h2>New Match</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Step indicator -->
+      <div class="match-steps" id="matchSteps">
+        <div class="match-step active" data-step="1">1 Details</div>
+        <div class="match-step-sep">›</div>
+        <div class="match-step" data-step="2">2 Squads</div>
+        <div class="match-step-sep">›</div>
+        <div class="match-step" data-step="3">3 Playing XI</div>
+      </div>
+
+      <!-- Step 1: Match Details -->
+      <div class="match-step-panel" id="matchStep1">
+        <div class="form-group">
+          <label>Match Title</label>
+          <input type="text" id="matchTitleInput" placeholder="e.g. Club Championship Final" />
+        </div>
+
+        <!-- Team Selection -->
+        <div class="match-team-row">
+          <div class="match-team-col">
+            <div class="form-section-label">Team A</div>
+            <select id="teamASelect" onchange="selectSavedTeam('A', this.value)" class="match-team-select">
+              <option value="">Select saved team...</option>
+            </select>
+            <input type="text" id="teamAInput" placeholder="or type team name" oninput="updateTossOptions()" class="match-team-input" />
+          </div>
+          <div class="match-vs-badge">VS</div>
+          <div class="match-team-col">
+            <div class="form-section-label">Team B</div>
+            <select id="teamBSelect" onchange="selectSavedTeam('B', this.value)" class="match-team-select">
+              <option value="">Select saved team...</option>
+            </select>
+            <input type="text" id="teamBInput" placeholder="or type team name" oninput="updateTossOptions()" class="match-team-input" />
+          </div>
+        </div>
+
+        <!-- Overs -->
+        <div class="form-group" style="margin-top:4px">
+          <label>Overs per Innings</label>
+          <div class="overs-quick-select">
+            <button class="overs-chip" onclick="setOvers(5,this)">5</button>
+            <button class="overs-chip" onclick="setOvers(10,this)">10</button>
+            <button class="overs-chip" onclick="setOvers(15,this)">15</button>
+            <button class="overs-chip active" onclick="setOvers(20,this)">20</button>
+            <button class="overs-chip" onclick="setOvers(50,this)">50</button>
+            <input type="number" id="oversInput" value="20" min="1" max="50" class="overs-custom-input" oninput="clearOversChips()" />
+          </div>
+        </div>
+
+        <!-- Toss -->
+        <div class="form-section-label" style="margin-top:4px">Toss Won By</div>
+        <div class="toss-team-cards" id="tossTeamCards">
+          <div class="toss-team-card" id="tossCardA" onclick="selectTossWinner('tossCardA')">
+            <div class="toss-team-card-name" id="tossCardAName">Team A</div>
+            <div class="toss-team-card-check">✓</div>
+          </div>
+          <div class="toss-team-card" id="tossCardB" onclick="selectTossWinner('tossCardB')">
+            <div class="toss-team-card-name" id="tossCardBName">Team B</div>
+            <div class="toss-team-card-check">✓</div>
+          </div>
+        </div>
+        <!-- Hidden select kept for compatibility -->
+        <select id="tossWonBy" class="hidden"><option value="">Select team...</option></select>
+
+        <!-- Elected To -->
+        <div class="form-section-label" style="margin-top:16px">Elected To</div>
+        <div class="elected-cards">
+          <div class="elected-card active" id="electedBat" onclick="selectElected('bat')">
+            <div class="elected-card-icon">🏏</div>
+            <div class="elected-card-label">Bat</div>
+          </div>
+          <div class="elected-card" id="electedBowl" onclick="selectElected('bowl')">
+            <div class="elected-card-icon">🎯</div>
+            <div class="elected-card-label">Bowl</div>
+          </div>
+        </div>
+        <!-- Hidden select kept for compatibility -->
+        <select id="tossElected" class="hidden">
+          <option value="bat" selected>Bat</option>
+          <option value="bowl">Bowl</option>
+        </select>
+      </div>
+
+      <!-- Step 2: Squad Selection -->
+      <div class="match-step-panel hidden" id="matchStep2">
+        <div class="squad-two-col">
+          <div class="squad-col">
+            <div class="squad-col-header">
+              <span class="squad-col-title" id="squadLabelA">Team A</span>
+              <span class="squad-col-count"><span id="squadCountA">0</span> selected</span>
+            </div>
+            <div class="squad-load-team">
+              <select id="loadTeamSelectA" onchange="loadTeamIntoSquad('A', this.value)">
+                <option value="">Load from saved team...</option>
+              </select>
+            </div>
+            <div class="squad-selector" id="squadSelectorA">
+              <div class="squad-selector-empty">No players yet.</div>
+            </div>
+            <button class="add-player-inline-btn" onclick="showAddPlayerInline('A')">+ Add Player by Mobile</button>
+            <div class="add-player-inline-form hidden" id="addPlayerFormA">
+              <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="playerMobileA" placeholder="+91 98765 43210" />
+              </div>
+              <div class="form-group">
+                <label>Name (if new)</label>
+                <input type="text" id="playerNameA" placeholder="Player name" />
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="addPlayerByMobile('A')" style="width:100%">Add Player</button>
+            </div>
+          </div>
+          <div class="squad-col">
+            <div class="squad-col-header">
+              <span class="squad-col-title" id="squadLabelB">Team B</span>
+              <span class="squad-col-count"><span id="squadCountB">0</span> selected</span>
+            </div>
+            <div class="squad-load-team">
+              <select id="loadTeamSelectB" onchange="loadTeamIntoSquad('B', this.value)">
+                <option value="">Load from saved team...</option>
+              </select>
+            </div>
+            <div class="squad-selector" id="squadSelectorB">
+              <div class="squad-selector-empty">No players yet.</div>
+            </div>
+            <button class="add-player-inline-btn" onclick="showAddPlayerInline('B')">+ Add Player by Mobile</button>
+            <div class="add-player-inline-form hidden" id="addPlayerFormB">
+              <div class="form-group">
+                <label>Mobile Number</label>
+                <input type="tel" id="playerMobileB" placeholder="+91 98765 43210" />
+              </div>
+              <div class="form-group">
+                <label>Name (if new)</label>
+                <input type="text" id="playerNameB" placeholder="Player name" />
+              </div>
+              <button class="btn btn-primary btn-sm" onclick="addPlayerByMobile('B')" style="width:100%">Add Player</button>
+            </div>
+          </div>
+        </div>
+        <p class="squad-hint">Players selected for Team A cannot be selected for Team B and vice versa.</p>
+      </div>
+
+      <!-- Step 3: Playing XI Setup -->
+      <div class="match-step-panel hidden" id="matchStep3">
+        <div class="step3-info" id="step3Info"></div>
+        <div class="divider"></div>
+        <div class="form-section-label" id="battingSquadLabel">Batting Team Squad</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <div class="squad-count">Selected: <span id="squadCountNum">0</span> players</div>
+          <button class="btn btn-sm btn-outline" id="battingSelectAllBtn" type="button">Select All</button>
+        </div>
+        <div class="squad-selector squad-selector-sm" id="battingTeamPlayers"></div>
+        <div class="divider"></div>
+
+        <!-- Captain & Keeper — batting team -->
+        <div class="captain-keeper-row">
+          <div class="captain-keeper-card-wrap">
+            <div class="captain-keeper-header">
+              <span class="captain-keeper-icon">👑</span>
+              <span class="captain-keeper-label">Captain <span id="battingCaptainTeamLabel" class="captain-keeper-team"></span></span>
+            </div>
+            <div class="squad-selector captain-keeper-picker" id="battingCaptainPicker"></div>
+          </div>
+          <div class="captain-keeper-card-wrap">
+            <div class="captain-keeper-header">
+              <span class="captain-keeper-icon">🧤</span>
+              <span class="captain-keeper-label">Wicket-Keeper <span id="battingKeeperTeamLabel" class="captain-keeper-team"></span></span>
+            </div>
+            <div class="squad-selector captain-keeper-picker" id="battingKeeperPicker"></div>
+          </div>
+        </div>
+
+        <!-- Captain & Keeper — bowling team -->
+        <div class="captain-keeper-row" style="margin-top:14px">
+          <div class="captain-keeper-card-wrap">
+            <div class="captain-keeper-header">
+              <span class="captain-keeper-icon">👑</span>
+              <span class="captain-keeper-label">Captain <span id="bowlingCaptainTeamLabel" class="captain-keeper-team"></span></span>
+            </div>
+            <div class="squad-selector captain-keeper-picker" id="bowlingCaptainPicker"></div>
+          </div>
+          <div class="captain-keeper-card-wrap">
+            <div class="captain-keeper-header">
+              <span class="captain-keeper-icon">🧤</span>
+              <span class="captain-keeper-label">Wicket-Keeper <span id="bowlingKeeperTeamLabel" class="captain-keeper-team"></span></span>
+            </div>
+            <div class="squad-selector captain-keeper-picker" id="bowlingKeeperPicker"></div>
+          </div>
+        </div>
+        <!-- Hidden selects for JS compatibility -->
+        <select id="battingCaptainSelect" class="hidden"></select>
+        <select id="battingKeeperSelect" class="hidden"></select>
+        <select id="bowlingCaptainSelect" class="hidden"></select>
+        <select id="bowlingKeeperSelect" class="hidden"></select>
+
+        <div class="divider"></div>
+        <div class="form-section-label">Opening Batters</div>
+        <div class="form-group">
+          <label>Striker</label>
+          <div class="role-picker" id="opener1Picker"><div class="picker-placeholder">Select batting squad first</div></div>
+        </div>
+        <div class="form-group">
+          <label>Non-Striker</label>
+          <div class="role-picker" id="opener2Picker"><div class="picker-placeholder">Select batting squad first</div></div>
+        </div>
+        <div class="divider"></div>
+        <!-- 12-Ball Over Toggle -->
+        <div class="twelve-ball-toggle">
+          <input type="checkbox" id="twelveBallOverToggle" onchange="toggleTwelveBallOver()">
+          <label for="twelveBallOverToggle">Enable 12-Ball Over (Dual Bowlers)</label>
+        </div>
+        <div class="form-section-label" id="bowlingSquadLabel">Bowling Team — Opening Bowler(s)</div>
+        <!-- Single Bowler (default) -->
+        <div id="singleBowlerSection">
+          <div class="role-picker" id="bowlerPicker"><div class="picker-placeholder">Populated from bowling team squad</div></div>
+        </div>
+        <!-- Dual Bowlers (12-ball over) -->
+        <div id="dualBowlerSection" class="hidden">
+          <div class="dual-bowler-section">
+            <div class="dual-bowler-header">Select 2 Bowlers (They will alternate each ball)</div>
+            <div class="bowler-selector-grid">
+              <div class="bowler-selector-col">
+                <div class="bowler-selector-label">Bowler 1 (Balls 1,3,5,7,9,11)</div>
+                <div class="role-picker" id="bowler1Picker"><div class="picker-placeholder">Select bowler</div></div>
+              </div>
+              <div class="bowler-selector-col">
+                <div class="bowler-selector-label">Bowler 2 (Balls 2,4,6,8,10,12)</div>
+                <div class="role-picker" id="bowler2Picker"><div class="picker-placeholder">Select bowler</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer" id="matchModalFooter">
+      <button class="btn btn-outline" id="matchBackBtn" onclick="matchStepBack()" style="display:none">← Back</button>
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" id="matchNextBtn" onclick="matchStepNext()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Add Player Modal -->
+  <div class="modal hidden" id="addPlayerModal">
+    <div class="modal-header">
+      <h2>Add Player</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" id="playerNameInput" placeholder="Player name" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Role</label>
+          <select id="playerRoleInput">
+            <option value="Batsman">Batsman</option>
+            <option value="Bowler">Bowler</option>
+            <option value="All-Rounder">All-Rounder</option>
+            <option value="Wicket-Keeper">Wicket-Keeper</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Batting Style</label>
+          <select id="playerBatStyleInput">
+            <option value="Right-hand">Right-hand</option>
+            <option value="Left-hand">Left-hand</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Bowling Style</label>
+        <select id="playerBowlStyleInput">
+          <option value="Right-arm Fast">Right-arm Fast</option>
+          <option value="Right-arm Medium">Right-arm Medium</option>
+          <option value="Right-arm Off-spin">Right-arm Off-spin</option>
+          <option value="Right-arm Leg-spin">Right-arm Leg-spin</option>
+          <option value="Left-arm Fast">Left-arm Fast</option>
+          <option value="Left-arm Medium">Left-arm Medium</option>
+          <option value="Left-arm Spin">Left-arm Spin</option>
+          <option value="N/A">N/A</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="addPlayer()">Add Player</button>
+    </div>
+  </div>
+
+  <!-- Edit Team Modal -->
+  <div class="modal hidden" id="editTeamModal">
+    <div class="modal-header">
+      <h2>Edit Team</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editTeamId" />
+      <div class="form-group">
+        <label>Team Name</label>
+        <input type="text" id="editTeamNameInput" placeholder="Team name" />
+      </div>
+      <div class="form-section-label" style="margin-top:4px">Players — select to include, deselect to remove</div>
+      <div class="squad-selector" id="editTeamPlayerSelector">
+        <div class="squad-selector-empty">No players added yet.</div>
+      </div>
+      <div class="squad-count" style="margin-top:6px">Selected: <span id="editTeamSquadCount">0</span> players</div>
+    </div>
+    <div class="modal-footer" style="justify-content:space-between">
+      <button class="btn btn-danger" onclick="confirmDeleteTeam()">🗑 Delete Team</button>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditTeam()">Save Changes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Team Modal -->
+  <div class="modal hidden" id="addTeamModal">
+    <div class="modal-header">
+      <h2>Create Team</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Team Name</label>
+        <input type="text" id="teamNameInput" placeholder="Team name" />
+      </div>
+      <div class="form-section-label" style="margin-top:4px">Select Players</div>
+      <div class="squad-selector" id="teamPlayerSelector">
+        <div class="squad-selector-empty">No players added yet.</div>
+      </div>
+      <div class="squad-count" style="margin-top:6px">Selected: <span id="teamSquadCount">0</span> players</div>
+      <div class="inline-add-player">
+        <div class="inline-add-player-toggle" onclick="toggleInlineAddPlayer()">
+          <span>+ Add new player to team</span>
+          <span class="inline-toggle-icon" id="inlineToggleIcon">▾</span>
+        </div>
+        <div class="inline-add-player-form hidden" id="inlineAddPlayerForm">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Name</label>
+              <input type="text" id="inlinePlayerName" placeholder="Player name" />
+            </div>
+            <div class="form-group">
+              <label>Role</label>
+              <select id="inlinePlayerRole">
+                <option value="Batsman">Batsman</option>
+                <option value="Bowler">Bowler</option>
+                <option value="All-Rounder">All-Rounder</option>
+                <option value="Wicket-Keeper">Wicket-Keeper</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Batting Style</label>
+              <select id="inlinePlayerBatStyle">
+                <option value="Right-hand">Right-hand</option>
+                <option value="Left-hand">Left-hand</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Bowling Style</label>
+              <select id="inlinePlayerBowlStyle">
+                <option value="Right-arm Fast">Right-arm Fast</option>
+                <option value="Right-arm Medium">Right-arm Medium</option>
+                <option value="Right-arm Off-spin">Right-arm Off-spin</option>
+                <option value="Right-arm Leg-spin">Right-arm Leg-spin</option>
+                <option value="Left-arm Fast">Left-arm Fast</option>
+                <option value="Left-arm Medium">Left-arm Medium</option>
+                <option value="Left-arm Spin">Left-arm Spin</option>
+                <option value="N/A">N/A</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="addPlayerInlineToTeam()" style="width:100%">Add &amp; Select Player</button>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="createTeam()">Create Team</button>
+    </div>
+  </div>
+
+  <!-- Wicket Modal -->
+  <div class="modal hidden" id="wicketModal">
+    <div class="modal-header">
+      <h2>🎯 Record Wicket</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Batter Out -->
+      <div class="form-section-label">Who got out?</div>
+      <div class="wicket-batter-cards" id="wicketBatterCards"></div>
+
+      <!-- Dismissal Type -->
+      <div class="form-section-label" style="margin-top:14px">How?</div>
+      <div class="dismissal-type-grid" id="dismissalTypeGrid">
+        <div class="dismissal-chip active" data-val="Bowled" onclick="selectDismissal(this)">Bowled</div>
+        <div class="dismissal-chip" data-val="Caught" onclick="selectDismissal(this)">Caught</div>
+        <div class="dismissal-chip" data-val="LBW" onclick="selectDismissal(this)">LBW</div>
+        <div class="dismissal-chip" data-val="Run Out" onclick="selectDismissal(this)">Run Out</div>
+        <div class="dismissal-chip" data-val="Stumped" onclick="selectDismissal(this)">Stumped</div>
+        <div class="dismissal-chip" data-val="Hit Wicket" onclick="selectDismissal(this)">Hit Wicket</div>
+        <div class="dismissal-chip" data-val="Caught &amp; Bowled" onclick="selectDismissal(this)">C&amp;B</div>
+      </div>
+      <!-- Hidden select for compatibility -->
+      <select id="dismissalType" class="hidden">
+        <option value="Bowled">Bowled</option>
+        <option value="Caught">Caught</option>
+        <option value="LBW">LBW</option>
+        <option value="Run Out">Run Out</option>
+        <option value="Stumped">Stumped</option>
+        <option value="Hit Wicket">Hit Wicket</option>
+        <option value="Caught &amp; Bowled">Caught &amp; Bowled</option>
+      </select>
+      <!-- Hidden batterOut for JS compatibility -->
+      <select id="batterOut" class="hidden"></select>
+
+      <!-- Caught By -->
+      <div class="form-group hidden" id="caughtBySection" style="margin-top:14px">
+        <div class="form-section-label">Caught by (fielder)</div>
+        <div class="squad-selector" id="caughtByPicker" style="max-height:180px"></div>
+      </div>
+
+      <!-- Run Out By -->
+      <div class="form-group hidden" id="runOutBySection" style="margin-top:14px">
+        <div class="form-section-label">Run out by (fielder)</div>
+        <div class="squad-selector" id="runOutByPicker" style="max-height:180px"></div>
+      </div>
+
+      <!-- Runs on delivery -->
+      <div style="margin-top:14px">
+        <div class="form-section-label">Runs on this ball</div>
+        <div class="wicket-runs-row">
+          <button class="wicket-run-chip active" data-val="0" onclick="selectWicketRuns(this)">0</button>
+          <button class="wicket-run-chip" data-val="1" onclick="selectWicketRuns(this)">1</button>
+          <button class="wicket-run-chip" data-val="2" onclick="selectWicketRuns(this)">2</button>
+          <button class="wicket-run-chip" data-val="3" onclick="selectWicketRuns(this)">3</button>
+          <button class="wicket-run-chip four" data-val="4" onclick="selectWicketRuns(this)">4</button>
+          <button class="wicket-run-chip six" data-val="6" onclick="selectWicketRuns(this)">6</button>
+        </div>
+        <input type="number" id="wicketRuns" value="0" min="0" max="6" class="hidden" />
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="proceedToNextBatter()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Next Batter Modal (card-based, like new bowler) -->
+  <div class="modal hidden" id="nextBatterModal">
+    <div class="modal-header">
+      <h2>🏏 Select Next Batter</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="nextBatterInstruction" style="font-size:13px;color:#718096;margin-bottom:14px">Select the next batter to come in.</p>
+      <div class="squad-selector" id="nextBatterPicker"></div>
+      <p id="lastWicketNote" class="hidden" style="font-size:13px;color:#718096;margin-top:8px;padding:12px 14px;background:rgba(102,126,234,0.08);border-radius:10px;border:1px solid rgba(102,126,234,0.2)">
+        Last wicket — innings will end after recording.
+      </p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" id="confirmNextBatterBtn" onclick="recordWicket()">Confirm Wicket</button>
+    </div>
+  </div>
+
+  <!-- New Bowler Modal -->
+  <div class="modal hidden" id="newBowlerModal">
+    <div class="modal-header">
+      <h2>Select Bowler(s)</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:#71717a;margin-bottom:14px" id="newBowlerInstruction">Over complete. Select the next bowler from the bowling team's squad.</p>
+      
+      <!-- Single Bowler Selection -->
+      <div id="singleBowlerSelection">
+        <div class="form-section-label">Bowling Team Squad</div>
+        <div class="squad-selector" id="newBowlerPicker"></div>
+      </div>
+      
+      <!-- Dual Bowler Selection (12-ball over) -->
+      <div id="dualBowlerSelection" class="hidden">
+        <div class="dual-bowler-section">
+          <div class="dual-bowler-header">Select 2 New Bowlers (They will alternate)</div>
+          <div class="bowler-selector-grid">
+            <div class="bowler-selector-col">
+              <div class="bowler-selector-label">Bowler 1 (Balls 1,3,5,7,9,11)</div>
+              <div class="squad-selector" id="newBowler1Picker"></div>
+            </div>
+            <div class="bowler-selector-col">
+              <div class="bowler-selector-label">Bowler 2 (Balls 2,4,6,8,10,12)</div>
+              <div class="squad-selector" id="newBowler2Picker"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="confirmNewBowler()">Confirm Bowler(s)</button>
+    </div>
+  </div>
+
+  <!-- 1st Innings Break Modal (scorecard shown before 2nd innings setup) -->
+  <div class="modal modal-wide hidden" id="inn1BreakModal">
+    <div class="modal-header">
+      <h2>1st Innings Scorecard</h2>
+    </div>
+    <div class="modal-body" id="inn1BreakBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:13px;font-size:15px" onclick="startSecondInningsSetup()">🏏 Start 2nd Innings</button>
+    </div>
+  </div>
+
+  <!-- 2nd Innings Setup Modal -->
+  <div class="modal hidden" id="secondInningsModal">
+    <div class="modal-header">
+      <h2>2nd Innings Setup</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="secondInningsTarget" style="background:#f9f9f9;border-radius:10px;padding:14px;margin-bottom:16px;font-size:14px;color:#52525b;"></div>
+      <div class="form-section-label" id="inn2BattingLabel">Batting Team Squad — select XI</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <div class="squad-count">Selected: <span id="inn2SquadCount">0</span> players</div>
+        <button class="btn btn-sm btn-outline" id="inn2SelectAllBtn" type="button">Select All</button>
+      </div>
+      <div class="squad-selector squad-selector-sm" id="inn2BattingSquad"></div>
+      <div class="divider"></div>
+      <div class="form-section-label">Opening Batters</div>
+      <div class="form-group">
+        <label>Striker</label>
+        <div class="role-picker" id="inn2Opener1Picker"><div class="picker-placeholder">Select squad first</div></div>
+      </div>
+      <div class="form-group">
+        <label>Non-Striker</label>
+        <div class="role-picker" id="inn2Opener2Picker"><div class="picker-placeholder">Select squad first</div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-section-label" id="inn2BowlingLabel">Opening Bowler(s)</div>
+      
+      <!-- Single Bowler -->
+      <div id="inn2SingleBowler">
+        <div class="squad-selector" id="inn2BowlerPicker"><div class="picker-placeholder">Populated from bowling team</div></div>
+      </div>
+      
+      <!-- Dual Bowlers (12-ball over) -->
+      <div id="inn2DualBowler" class="hidden">
+        <div class="dual-bowler-section">
+          <div class="dual-bowler-header">Select 2 Bowlers (They will alternate)</div>
+          <div class="bowler-selector-grid">
+            <div class="bowler-selector-col">
+              <div class="bowler-selector-label">Bowler 1 (Balls 1,3,5,7,9,11)</div>
+              <div class="squad-selector" id="inn2Bowler1Picker"><div class="picker-placeholder">Select bowler</div></div>
+            </div>
+            <div class="bowler-selector-col">
+              <div class="bowler-selector-label">Bowler 2 (Balls 2,4,6,8,10,12)</div>
+              <div class="squad-selector" id="inn2Bowler2Picker"><div class="picker-placeholder">Select bowler</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="confirmSecondInnings()">Start 2nd Innings</button>
+    </div>
+  </div>
+
+  <!-- Player Profile Modal -->
+  <div class="modal modal-wide hidden" id="playerProfileModal">
+    <div class="modal-header">
+      <h2 id="profilePlayerName">Player Profile</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body" id="playerProfileBody"></div>
+  </div>
+
+  <!-- Match Winner Popup Modal -->
+  <div class="modal hidden" id="matchWinnerModal">
+    <div class="modal-header">
+      <h2 style="font-size:14px;color:#a1a1aa;font-weight:500">Match Complete</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body" style="padding:8px 28px 32px;text-align:center">
+      <div class="winner-trophy">🏆</div>
+      <div class="winner-popup-title" id="winnerPopupTitle"></div>
+      <div class="winner-popup-result" id="winnerPopupResult"></div>
+      <div class="winner-popup-scores" id="winnerPopupScores"></div>
+      <div class="winner-popup-actions">
+        <button class="btn btn-primary" onclick="viewScorecardFromPopup()">📋 View Scorecard</button>
+        <button class="btn btn-outline" onclick="goBackFromPopup()">← Back to Matches</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Match Summary Modal -->
+  <div class="modal modal-wide hidden" id="matchSummaryModal">
+    <div class="modal-header">
+      <h2>Match Summary</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body" id="matchSummaryBody"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Close</button>
+      <button class="btn btn-primary" onclick="shareToWhatsApp()">� Download PDF Scorecard</button>
+    </div>
+  </div>
+
+  <!-- Account Modal (Sign In / Register) -->
+  <div class="modal hidden" id="accountModal">
+    <div class="modal-header">
+      <h2 id="accountModalTitle">My Account</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body" id="accountModalBody"></div>
+  </div>
+
+  <!-- Invite Player Modal -->
+  <div class="modal hidden" id="inviteModal">
+    <div class="modal-header">
+      <h2>Invite Player</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="invite-hint">Enter the player's mobile number. They'll see a team join request when they sign in on this device.</p>
+      <div class="form-group">
+        <label>Mobile Number</label>
+        <input type="tel" id="inviteMobileInput" placeholder="+91 98765 43210" />
+      </div>
+      <div class="form-group">
+        <label>Select Team</label>
+        <select id="inviteTeamSelect">
+          <option value="">Choose a team...</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="sendInvite()">Send Invite</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast hidden" id="toast"></div>
+
+  <!-- Super Over Decision Modal -->
+  <div class="modal hidden" id="superOverDecisionModal">
+    <div class="modal-header">
+      <h2>⚡ Match Tied!</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="superOverDecisionInfo" style="background:linear-gradient(135deg,#1a1730,#302b63);border:1px solid rgba(102,126,234,0.4);border-radius:12px;padding:16px;margin-bottom:20px;font-size:14px;color:#fff;text-align:center;font-weight:600;"></div>
+      <p style="font-size:13px;color:#718096;text-align:center;margin-bottom:20px">What would you like to do?</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <button class="btn btn-primary" style="justify-content:center;padding:14px;font-size:14px" onclick="startSuperOver()">⚡ Super Over</button>
+        <button class="btn btn-outline" style="justify-content:center;padding:14px;font-size:14px" onclick="settleAsTied()">🤝 Settle as Tied</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Super Over Setup Modal -->
+  <div class="modal hidden" id="superOverSetupModal">
+    <div class="modal-header">
+      <h2 id="superOverSetupTitle">⚡ Super Over Setup</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="superOverSetupInfo" style="background:linear-gradient(135deg,#1a1730,#302b63);border:1px solid rgba(102,126,234,0.4);border-radius:12px;padding:14px;margin-bottom:16px;font-size:13px;color:#fff;"></div>
+      <div class="form-section-label">Opening Batters</div>
+      <div class="form-group">
+        <label>Striker</label>
+        <div class="squad-selector" id="soOpener1Picker"></div>
+      </div>
+      <div class="form-group">
+        <label>Non-Striker</label>
+        <div class="squad-selector" id="soOpener2Picker"></div>
+      </div>
+      <div class="form-group">
+        <label>3rd Batter (reserve — comes in if a wicket falls)</label>
+        <div class="squad-selector" id="soOpener3Picker"></div>
+      </div>
+      <div class="divider"></div>
+      <div class="form-section-label" id="soBowlerLabel">Opening Bowler</div>
+      <div class="squad-selector" id="soBowlerPicker"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="confirmSuperOver()">Start Super Over</button>
+    </div>
+  </div>
+
+  <!-- ===== SCORECARD OVERLAY (sits above all modals) ===== -->
+  <div id="scorecardOverlay" class="scorecard-overlay hidden">
+    <div class="scorecard-overlay-inner">
+      <div class="scorecard-overlay-header">
+        <div>
+          <div class="scorecard-overlay-title" id="scorecardOverlayTitle">Match Scorecard</div>
+          <div class="scorecard-overlay-sub" id="scorecardOverlaySub"></div>
+        </div>
+        <button class="scorecard-overlay-close" onclick="closeScorecard()">✕</button>
+      </div>
+      <div class="scorecard-overlay-body" id="scorecardOverlayBody"></div>
+      <div class="scorecard-overlay-footer">
+        <button class="btn btn-outline" onclick="closeScorecard()">Close</button>
+        <button class="btn btn-primary" onclick="shareToWhatsApp()">📄 Download PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TOURNAMENT MODALS ===== -->
+
+  <!-- Create Tournament Modal -->
+  <div class="modal modal-wide hidden" id="createTournamentModal">
+    <div class="modal-header">
+      <h2>🏆 Create Tournament</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Steps -->
+      <div class="match-steps" id="trnSteps">
+        <div class="match-step active" data-step="1">1 Details</div>
+        <div class="match-step-sep">›</div>
+        <div class="match-step" data-step="2">2 Teams</div>
+        <div class="match-step-sep">›</div>
+        <div class="match-step" data-step="3">3 Format</div>
+      </div>
+
+      <!-- Step 1: Tournament Details -->
+      <div class="trn-step-panel" id="trnStep1">
+        <div class="form-group">
+          <label>Tournament Name</label>
+          <input type="text" id="trnName" placeholder="e.g. Summer Cup 2025" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Overs per Match</label>
+            <input type="number" id="trnOvers" value="20" min="1" max="50" />
+          </div>
+          <div class="form-group">
+            <label>Venue</label>
+            <input type="text" id="trnVenue" placeholder="e.g. City Ground" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Start Date</label>
+          <input type="date" id="trnStartDate" />
+        </div>
+      </div>
+
+      <!-- Step 2: Add Teams -->
+      <div class="trn-step-panel hidden" id="trnStep2">
+        <p style="font-size:13px;color:#718096;margin-bottom:16px">Add teams to the tournament. You can select existing teams or create new ones.</p>
+        <div class="trn-team-add-row">
+          <input type="text" id="trnTeamNameInput" placeholder="Team name..." />
+          <button class="btn btn-primary btn-sm" onclick="addTournamentTeam()">+ Add Team</button>
+        </div>
+        <div style="margin:10px 0 6px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#667eea">Or pick saved teams</div>
+        <div class="trn-saved-teams" id="trnSavedTeams"></div>
+        <div style="margin-top:16px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#667eea">Teams Added (<span id="trnTeamCount">0</span>)</div>
+        <div class="trn-added-teams" id="trnAddedTeams"><div class="empty-state" style="padding:20px">No teams added yet.</div></div>
+      </div>
+
+      <!-- Step 3: Format -->
+      <div class="trn-step-panel hidden" id="trnStep3">
+        <div class="form-group">
+          <label>Tournament Format</label>
+          <div class="trn-format-grid" id="trnFormatGrid">
+            <div class="trn-format-card selected" data-format="league" onclick="selectTrnFormat(this)">
+              <div class="trn-format-icon">🔄</div>
+              <div class="trn-format-name">League Only</div>
+              <div class="trn-format-desc">All teams play each other. Winner by points.</div>
+            </div>
+            <div class="trn-format-card" data-format="league_knockout" onclick="selectTrnFormat(this)">
+              <div class="trn-format-icon">🏆</div>
+              <div class="trn-format-name">League + Knockout</div>
+              <div class="trn-format-desc">League stage then top teams enter playoffs.</div>
+            </div>
+            <div class="trn-format-card" data-format="knockout" onclick="selectTrnFormat(this)">
+              <div class="trn-format-icon">⚡</div>
+              <div class="trn-format-name">Knockout Only</div>
+              <div class="trn-format-desc">Single elimination. Lose and you're out.</div>
+            </div>
+            <div class="trn-format-card" data-format="double_league" onclick="selectTrnFormat(this)">
+              <div class="trn-format-icon">🔁</div>
+              <div class="trn-format-name">Double League</div>
+              <div class="trn-format-desc">Each pair plays twice (home & away).</div>
+            </div>
+          </div>
+        </div>
+        <div id="trnPlayoffOptions" class="hidden">
+          <div class="form-group">
+            <label>Number of teams in playoffs</label>
+            <select id="trnPlayoffTeams">
+              <option value="2">Top 2 (Final only)</option>
+              <option value="4" selected>Top 4 (Semis + Final)</option>
+              <option value="8">Top 8 (Quarters + Semis + Final)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-top:12px">
+          <label>Points for Win</label>
+          <input type="number" id="trnPointsWin" value="2" min="1" max="10" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Points for Tie/No Result</label>
+            <input type="number" id="trnPointsTie" value="1" min="0" max="5" />
+          </div>
+          <div class="form-group">
+            <label>Points for Loss</label>
+            <input type="number" id="trnPointsLoss" value="0" min="0" max="2" />
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" id="trnBackBtn" onclick="trnStepBack()" style="display:none">← Back</button>
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" id="trnNextBtn" onclick="trnStepNext()">Next →</button>
+    </div>
+  </div>
+
+  <!-- Tournament Detail Modal -->
+  <div class="modal modal-wide hidden" id="tournamentDetailModal">
+    <div class="modal-header">
+      <h2 id="trnDetailTitle">Tournament</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body" id="trnDetailBody"></div>
+  </div>
+
+  <!-- Captain Selection Modal -->
+  <div class="modal hidden" id="captainModal">
+    <div class="modal-header">
+      <h2>Select Captain & Vice-Captain</h2>
+      <button class="modal-close" onclick="closeAllModals()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="captainTeamName" style="font-size:14px;font-weight:700;color:#667eea;margin-bottom:14px"></div>
+      <div class="form-group">
+        <label>Captain</label>
+        <select id="captainSelect"></select>
+      </div>
+      <div class="form-group">
+        <label>Vice-Captain</label>
+        <select id="viceCaptainSelect"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveCaptain()">Save</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+  <script src="data.js"></script>
+  <script src="stats.js"></script>
+  <script src="scoring.js"></script>
+  <script src="analytics.js"></script>
+  <script src="tournament.js"></script>
+  <script src="app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+</body>
+</html>
